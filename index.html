@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>졸업할 수 있을까?</title>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container, .evaluation-box {
+      max-width: 1400px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .container {
+      display: flex;
+      gap: 50px;
+    }
+
+    .left { flex: 3; }
+    .right { flex: 0.8; }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+      color: #333;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 2px solid #eee;
+      margin-bottom: 15px;
+      gap: 8px;
+    }
+    .tab {
+      flex: none;
+      display: inline-block;
+      padding: 10px 20px;
+      white-space: nowrap;
+      cursor: pointer;
+      font-size: 15px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      border-bottom: 3px solid #007bff;
+      color: #007bff;
+      font-weight: bold;
+    }
+
+    .semester { display: none; }
+    .semester.active { display: block; }
+
+    .semester h3 {
+      margin: 8px 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid #e5e7eb;
+      font-size: 14px;
+    }
+    th {
+      background: #f0f2f5;
+      padding: 8px;
+      text-align: center;
+      color: #555;
+    }
+    td { padding: 0; }
+
+    .semester table th:nth-child(1),
+    .semester table td:nth-child(1) { width: 50%; text-align: left; }
+    .semester table th:nth-child(2),
+    .semester table td:nth-child(2),
+    .semester table th:nth-child(3),
+    .semester table td:nth-child(3),
+    .semester table th:nth-child(4),
+    .semester table td:nth-child(4),
+    .semester table th:nth-child(5),
+    .semester table td:nth-child(5) { width: 12%; }
+
+    .semester table thead th:last-child { color: transparent; }
+
+    .semester table tbody td:last-child {
+      cursor: pointer;
+      text-align: center;
+      background: #f5f7fa;
+      transition: background 0.2s, color 0.2s;
+      font-weight: bold;
+      color: #555;
+      user-select: none;
+    }
+    .semester table tbody td:last-child:hover {
+      background: #007bff;
+      color: #fff;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      height: 32px;
+      line-height: 32px;
+      padding: 0 8px;
+      border: none;
+      background: transparent;
+      box-sizing: border-box;
+      font-size: 14px;
+      color: #111;
+      outline: none;
+    }
+
+    td:focus-within {
+      box-shadow: inset 0 0 0 2px #3b82f6;
+      background: #fff;
+    }
+
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 26px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1 1.5L6 6.5L11 1.5' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+
+    .btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn:hover { background: #0056b3; }
+
+    .left .btn {
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+
+    .result {
+      display: grid;
+      gap: 15px;
+    }
+    .card {
+      background: #fafafa;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #555;
+    }
+    .card p {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 5px 0 0;
+      color: #222;
+    }
+    .remain {
+      color: red;
+      font-weight: bold;
+    }
+
+    .evaluation-box { margin-top: -20px; }
+    .evaluation-box h2 { font-size: 22px; margin-bottom: 15px; }
+    .evaluation-box p { font-size: 16px; line-height: 1.8; margin: 6px 0; }
+    .highlight { color: red; font-weight: bold; }
+
+    .line-space {
+      display: inline-block;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <h2>졸업할 수 있을까?</h2>
+      <div class="tabs" id="tabs"></div>
+      <div id="semesters"></div>
+      <button class="btn" onclick="calculate()">계산하기</button>
+    </div>
+
+    <div class="right">
+      <h2>결과</h2>
+      <div class="result">
+        <div class="card"><h3>총 평점</h3><p id="totalGPA">0.00</p></div>
+        <div class="card"><h3>전공 평점</h3><p id="majorGPA">0.00</p></div>
+        <div class="card"><h3>교양 평점</h3><p id="liberalGPA">0.00</p></div>
+        <div class="card"><h3>총 학점</h3><p id="totalCredits">0 / <span class="remain">140</span></p></div>
+        <div class="card"><h3>전공 학점</h3><p id="majorCredits">0 / <span class="remain">70</span></p></div>
+        <div class="card"><h3>교양 학점</h3><p id="liberalCredits">0</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="evaluation-box">
+    <h2>졸업 평가</h2>
+    <p id="evaluationTop">아직 계산되지 않았습니다.</p>
+    <p id="evaluationLines"></p>
+  </div>
+
+  <script>
+    const semesters = [
+      "1학년 1학기","1학년 2학기",
+      "2학년 1학기","2학년 2학기",
+      "3학년 1학기","3학년 2학기",
+      "4학년 1학기","4학년 2학기"
+    ];
+
+    const tabContainer = document.getElementById("tabs");
+    const semesterContainer = document.getElementById("semesters");
+
+    semesters.forEach((sem, index) => {
+      const tab = document.createElement("div");
+      tab.className = "tab" + (index === 0 ? " active" : "");
+      tab.innerText = sem;
+      tab.dataset.target = "sem" + index;
+      tab.onclick = () => switchTab(index);
+      tabContainer.appendChild(tab);
+
+      const section = document.createElement("div");
+      section.className = "semester" + (index === 0 ? " active" : "");
+      section.id = "sem" + index;
+      section.innerHTML = `
+        <h3>${sem}</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>과목명</th>
+              <th>학점</th>
+              <th>성적</th>
+              <th>구분</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" placeholder=""></td>
+              <td><input type="number" min="1" max="5" value="3"></td>
+              <td>
+              <select>
+                <option value="4.5">A+</option>
+                <option value="4.0">A0</option>
+                <option value="3.5">B+</option>
+                <option value="3.0">B0</option>
+                <option value="2.5">C+</option>
+                <option value="2.0">C0</option>
+                <option value="1.5">D+</option>
+                <option value="1.0">D0</option>
+                <option value="0">F</option>
+                <option value="P">P</option>
+                <option value="NP">NP</option>
+              </select>
+              </td>
+              <td>
+                <select>
+                  <option value="전공">전공</option>
+                  <option value="교양">교양</option>
+                </select>
+              </td>
+              <td onclick="deleteRow(this)">삭제</td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="btn" onclick="addRow(this)">과목 추가</button>
+      `;
+      semesterContainer.appendChild(section);
+    });
+
+    function switchTab(index) {
+      document.querySelectorAll(".tab").forEach((tab, i) => {
+        tab.classList.toggle("active", i === index);
+      });
+      document.querySelectorAll(".semester").forEach((sem, i) => {
+        sem.classList.toggle("active", i === index);
+      });
+    }
+
+    function addRow(btn) {
+      const tbody = btn.previousElementSibling.querySelector("tbody");
+      const newRow = tbody.rows[0].cloneNode(true);
+      newRow.querySelectorAll("input[type='text']").forEach(input => input.value = "");
+      newRow.querySelector("input[type='number']").value = 3;
+      newRow.querySelectorAll("select")[0].value = "4.5";
+      newRow.querySelectorAll("select")[1].value = "전공";
+      tbody.appendChild(newRow);
+    }
+
+    function deleteRow(cell) {
+      const row = cell.closest("tr");
+      const tbody = row.parentNode;
+      if (tbody.rows.length > 1) {
+        tbody.removeChild(row);
+      }
+    }
+
+    function format(num) {
+      return (Number.isFinite(num) ? num.toFixed(2) : "0.00");
+    }
+
+    function gpaComment(gpa) {
+      if (gpa <= 3.0) return "학점이 매우 낮아 분발해야 합니다.";
+      if (gpa < 3.5) return "조금 더 분발하세요.";
+      if (gpa < 3.6) return "나쁘지 않습니다.";
+      if (gpa < 4.0) return "칭찬받을만 합니다.";
+      if (gpa >= 4.3) return "매우 훌륭합니다. 지금처럼 유지하세요.";
+      return "칭찬받을만 합니다.";
+    }
+
+    function calculate() {
+      const rows = document.querySelectorAll("#semesters table tbody tr");
+      let totalPoints = 0, totalCredits = 0;
+      let majorPoints = 0, majorCredits = 0;
+      let liberalPoints = 0, liberalCredits = 0;
+
+      rows.forEach(row => {
+        const title = (row.cells[0].querySelector("input").value || "").trim();
+        if (!title) return;
+
+        const credits = parseFloat(row.cells[1].querySelector("input").value) || 0;
+        const gradeVal = row.cells[2].querySelector("select").value;
+        const type = row.cells[3].querySelector("select").value;
+
+        if (gradeVal === "NP") {
+        } else if (gradeVal === "P") {
+          totalCredits += credits;
+          if (type === "전공") majorCredits += credits;
+          else liberalCredits += credits;
+        } else {
+          const grade = parseFloat(gradeVal);
+          totalPoints += credits * grade;
+          totalCredits += credits;
+          if (type === "전공") {
+            majorPoints += credits * grade;
+            majorCredits += credits;
+          } else {
+            liberalPoints += credits * grade;
+            liberalCredits += credits;
+          }
+        }
+      });
+
+      const totalGPA = totalCredits ? totalPoints / totalCredits : 0;
+      const majorGPA = majorCredits ? majorPoints / majorCredits : 0;
+      const liberalGPA = liberalCredits ? liberalPoints / liberalCredits : 0;
+
+      document.getElementById("totalGPA").textContent = format(totalGPA);
+      document.getElementById("majorGPA").textContent = format(majorGPA);
+      document.getElementById("liberalGPA").textContent = format(liberalGPA);
+
+      document.getElementById("totalCredits").innerHTML =
+        `${totalCredits} / <span class="remain">${Math.max(140 - totalCredits,0)}</span>`;
+      document.getElementById("majorCredits").innerHTML =
+        `${majorCredits} / <span class="remain">${Math.max(70 - majorCredits,0)}</span>`;
+      document.getElementById("liberalCredits").innerHTML = `${liberalCredits}`;
+
+      const remainMajor = Math.max(70 - majorCredits, 0);
+      const remainTotal = Math.max(140 - totalCredits, 0);
+
+      const topLine =
+        `전공은 <span class="highlight">${remainMajor}학점</span> 더 들어야 하고, ` +
+        `전체 졸업이수 학점은 <span class="highlight">${remainTotal}학점</span>이 더 필요합니다.`;
+      document.getElementById("evaluationTop").innerHTML = topLine;
+
+      const lines = [
+        `전공 학점 평점은 <span class="highlight">${format(majorGPA)}</span>이고 ${gpaComment(majorGPA)}`,
+        `교양 학점 평점은 <span class="highlight">${format(liberalGPA)}</span>이고 ${gpaComment(liberalGPA)}`,
+        `<span class="line-space">전체 평점은 <span class="highlight">${format(totalGPA)}</span>이고 ${gpaComment(totalGPA)}</span>`
+      ];
+      document.getElementById("evaluationLines").innerHTML = lines.join("<br/>");
+
+      document.getElementById("evaluationLines").innerHTML = lines.join("<br/>");
+    }
+  </script>
+</body>
+</html>
